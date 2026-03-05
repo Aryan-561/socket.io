@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        h1 {
+            text-align: center;
+        }
+        #render-messages {
+            margin: 0 auto;
+            border: 1px solid black;
+            height: 60vh;
+            width: 80vw;
+            overflow-y: scroll;
+        }
+         #render-messages div{
+             margin: 5px;
+             padding: 5px;
+             background-color: lightgray;
+         }
+
+         form{
+             display: flex;
+             justify-content: center;
+             margin-top: 10px;
+         }
+         form input{
+             width: 70%;
+             padding: 10px;
+             font-size: 16px;
+         }
+         form button{
+             padding: 10px;
+             font-size: 16px;
+         }
+    </style>
+</head>
+
+<body>
+    <h1>Chat App</h1>
+    
+    <div id="render-messages"></div>
+    <div>
+        <form id="messageForm">
+            <input id="messageInput" type="text" placeholder="Type a message...">
+            <button type="submit" id="sendButton">Send</button>
+        </form>
+    </div>
+
+</body>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+    const form = document.getElementById("messageForm")
+    const input = document.getElementById("messageInput")
+    //   const button = document.getElementById("sendButton")
+    const messages = document.getElementById("render-messages")
+
+    const socket = io();
+        
+                                                               
+    form.addEventListener("submit", (e) => {
+        e.preventDefault()
+        if (input.value) {
+            socket.emit('message', input.value)
+            input.value = "";
+        }
+    })
+
+    socket.on('message', (msg)=>{
+        
+       const item =  document.createElement('div')
+       
+       const now = new Date()
+       const hours = now.getHours()
+         const ampm = hours >= 12 ? 'PM' : 'AM'
+       const timeString = `${now.getHours()}:${now.getMinutes()} ${ampm}`
+       item.textContent = msg.message
+         if(msg.id === socket.id){
+          item.style.textAlign = "right"
+          item.style.backgroundColor = "lightgreen"
+         }
+       item.innerHTML = `${item.textContent}<br><span style="font-size: 12px; color: gray;">${timeString}</span>`
+       messages.appendChild(item)
+    })
+
+
+</script>
+
+</html>
